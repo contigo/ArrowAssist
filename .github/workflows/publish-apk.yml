@@ -1,0 +1,36 @@
+name: Publish signed ArrowAssist APK
+on:
+  push:
+    branches: [publish-apk]
+permissions:
+  contents: write
+concurrency: arrowassist-release
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: contigo/ArrowAssist
+      TAG: build-1025
+      VERSION: 0.1.17
+      BLOB: e001a5d3f5ef4817cc8093d3df46d3ace23b693d
+      SHA256: 7fb0fc107654daaa30df3e07c8cc88ad9e61401ee11e2c75c7c085246487c7ce
+    steps:
+      - name: Verify signed binary and publish only ArrowAssist.apk
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/git/blobs/$BLOB" -H "Accept: application/vnd.github.raw+json" > ArrowAssist.apk
+          echo "$SHA256  ArrowAssist.apk" | sha256sum -c -
+          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$bt/apksigner" verify --print-certs ArrowAssist.apk > cert.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 355434fa40cbe5e03d8a2f65fd45215c4370ded0ef7bc3570d9a5a38fa8b4765' cert.txt
+          "$bt/aapt" dump badging ArrowAssist.apk > manifest.txt
+          grep -F "package: name='kr.co.arrowassist' versionCode='${TAG#build-}' versionName='$VERSION'" manifest.txt
+          prev=$(gh release view --json tagName --jq .tagName)
+          [[ "$prev" =~ ^build-[0-9]+$ ]]
+          if (( ${prev#build-} < ${TAG#build-} )); then
+            gh release create "$TAG" ArrowAssist.apk --target main --latest --title "Arrow Assist v$VERSION ($TAG)" --notes "화살표 인식 위치 보정 및 터치 재시도 개선. SHA-256: $SHA256"
+          fi
+          test "$(gh release view --json tagName --jq .tagName)" = "$TAG"
+          gh release download "$TAG" -p ArrowAssist.apk -D check
+          echo "$SHA256  check/ArrowAssist.apk" | sha256sum -c -
