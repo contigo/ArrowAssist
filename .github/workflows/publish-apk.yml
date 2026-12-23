@@ -21,10 +21,11 @@ jobs:
           set -euo pipefail
           gh api "repos/$GH_REPO/git/blobs/$BLOB" -H "Accept: application/vnd.github.raw+json" > ArrowAssist.apk
           echo "$SHA256  ArrowAssist.apk" | sha256sum -c -
-          bt=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$bt/apksigner" verify --print-certs ArrowAssist.apk > cert.txt
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/apksigner" verify --print-certs ArrowAssist.apk | tee cert.txt
           grep -Fx 'Signer #1 certificate SHA-256 digest: 355434fa40cbe5e03d8a2f65fd45215c4370ded0ef7bc3570d9a5a38fa8b4765' cert.txt
           "$bt/aapt" dump badging ArrowAssist.apk > manifest.txt
+          head -1 manifest.txt
           grep -F "package: name='kr.co.arrowassist' versionCode='${TAG#build-}' versionName='$VERSION'" manifest.txt
           prev=$(gh release view --json tagName --jq .tagName)
           [[ "$prev" =~ ^build-[0-9]+$ ]]
