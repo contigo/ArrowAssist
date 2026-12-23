@@ -11,10 +11,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: contigo/ArrowAssist
-      TAG: build-1025
-      VERSION: 0.1.17
-      BLOB: e001a5d3f5ef4817cc8093d3df46d3ace23b693d
-      SHA256: 7fb0fc107654daaa30df3e07c8cc88ad9e61401ee11e2c75c7c085246487c7ce
+      TAG: build-1026
+      VERSION: 0.1.18
+      BLOB: a459e05b5ec7700725c0e8b8c3b42bae5fff75e4
+      SHA256: 1c4b2d69809ffb7e7e7ae838b16beb74b01af37a7b9473c75e9a2f3ef0658214
     steps:
       - name: Verify signed binary and publish only ArrowAssist.apk
         run: |
@@ -30,7 +30,7 @@ jobs:
           prev=$(gh release view --json tagName --jq .tagName)
           [[ "$prev" =~ ^build-[0-9]+$ ]]
           if (( ${prev#build-} < ${TAG#build-} )); then
-            gh release create "$TAG" ArrowAssist.apk --target main --latest --title "Arrow Assist v$VERSION ($TAG)" --notes "화살표 인식 위치 보정 및 터치 재시도 개선. SHA-256: $SHA256"
+            gh release create "$TAG" ArrowAssist.apk --target main --latest --title "Arrow Assist v$VERSION ($TAG)" --notes "화살표가 잠깐 빛난 뒤 입력이 막히던 문제를 수정했습니다. 게임 확인 대기 중 시작 버튼을 누르면 게임으로 복귀합니다. SHA-256: $SHA256"
           fi
           test "$(gh release view --json tagName --jq .tagName)" = "$TAG"
           gh release download "$TAG" -p ArrowAssist.apk -D check
