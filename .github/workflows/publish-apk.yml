@@ -11,10 +11,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: contigo/ArrowAssist
-      TAG: build-1031
+      TAG: build-1032
       VERSION: 0.1.13
-      BLOB: 20b1e95e2471caab037f4504a752a405aae3d6a6
-      SHA256: cecef3289ca75d490acf33a3f795e4f43c1441b9b8892dee0383cafb70a11a1b
+      BLOB: 56c18fc72836ee5aab014903b98a502d394f5de2
+      SHA256: d43360da9e1afdf32f54e4ec1924ee0358e4086131870696b04eb6d170e23d77
     steps:
       - name: Verify signed binary and publish only ArrowAssist.apk
         run: |
@@ -30,7 +30,7 @@ jobs:
           prev=$(gh release view --json tagName --jq .tagName)
           [[ "$prev" =~ ^build-[0-9]+$ ]]
           if (( ${prev#build-} < ${TAG#build-} )); then
-            gh release create "$TAG" ArrowAssist.apk --target main --latest --title "Arrow Assist v$VERSION ($TAG) · 알림에 캡처 종료 버튼 표시" --notes "접힌 알림과 펼친 알림 오른쪽에 캡처 종료 버튼을 배치했습니다. 자동 정지는 입력만 중단하며 캡처 종료는 화면 공유와 입력을 함께 종료합니다. SHA-256: $SHA256"
+            gh release create "$TAG" ArrowAssist.apk --target main --latest --title "Arrow Assist v$VERSION ($TAG) · 알림 동작에 캡처 종료 복원" --notes "v0.1.18에 있던 캡처 종료 버튼을 알림의 자동 시작·자동 정지 옆에 복원했습니다. 기존 빨간 종료 버튼도 유지됩니다. SHA-256: $SHA256"
           fi
           test "$(gh release view --json tagName --jq .tagName)" = "$TAG"
           gh release download "$TAG" -p ArrowAssist.apk -D check
