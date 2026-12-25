@@ -11,10 +11,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: contigo/ArrowAssist
-      TAG: build-1027
-      VERSION: 0.1.19
-      BLOB: bb73ad10eca3536d81db43a63c441705da073977
-      SHA256: 0ff477c59e456ca7a2f768c5b0fb01680e2221e5ac3f90bb841cb7814f9a3bfd
+      TAG: build-1028
+      VERSION: 0.1.13
+      BLOB: d60b2552681576d36c1cd97bed5511cf301ab7cb
+      SHA256: d0ecf28316fe2935e3e6410a9e64e6c561359dffa4a0c14d39f62615b07d6c21
     steps:
       - name: Verify signed binary and publish only ArrowAssist.apk
         run: |
@@ -30,7 +30,7 @@ jobs:
           prev=$(gh release view --json tagName --jq .tagName)
           [[ "$prev" =~ ^build-[0-9]+$ ]]
           if (( ${prev#build-} < ${TAG#build-} )); then
-            gh release create "$TAG" ArrowAssist.apk --target main --latest --title "Arrow Assist v$VERSION ($TAG)" --notes "캡처 중 플로팅 버튼과 알림에서 자동 시작을 눌러도 화면이 전환되지 않도록 수정했습니다. SHA-256: $SHA256"
+            gh release create "$TAG" ArrowAssist.apk --target main --latest --title "Arrow Assist v$VERSION ($TAG) · 롤백" --notes "v0.1.13으로 복원했습니다. v0.1.14 이후 기능 변경은 제외했으며 기존 설치본에서 업데이트할 수 있도록 버전 코드만 1028로 올렸습니다. SHA-256: $SHA256"
           fi
           test "$(gh release view --json tagName --jq .tagName)" = "$TAG"
           gh release download "$TAG" -p ArrowAssist.apk -D check
