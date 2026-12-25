@@ -11,10 +11,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: contigo/ArrowAssist
-      TAG: build-1030
+      TAG: build-1031
       VERSION: 0.1.13
-      BLOB: c8821b62253e45399db614e8864525fe47b28c91
-      SHA256: 18b9c62a08ad090a1306a0f239131b0fd911e1ea89e6ba4032eb806778c9a242
+      BLOB: 20b1e95e2471caab037f4504a752a405aae3d6a6
+      SHA256: cecef3289ca75d490acf33a3f795e4f43c1441b9b8892dee0383cafb70a11a1b
     steps:
       - name: Verify signed binary and publish only ArrowAssist.apk
         run: |
@@ -30,7 +30,7 @@ jobs:
           prev=$(gh release view --json tagName --jq .tagName)
           [[ "$prev" =~ ^build-[0-9]+$ ]]
           if (( ${prev#build-} < ${TAG#build-} )); then
-            gh release create "$TAG" ArrowAssist.apk --target main --latest --title "Arrow Assist v$VERSION ($TAG) · 한 줄 버튼 및 화면 공유 알림" --notes "가로형 플로팅 버튼에 화살표를 한 줄로 표시합니다. 알림에 현재 상태, 최근 화살표, 전송 및 터치 횟수를 표시하며 화면 공유 종료 버튼을 제공합니다. v0.1.13의 인식 및 자동 터치 로직을 그대로 유지합니다. SHA-256: $SHA256"
+            gh release create "$TAG" ArrowAssist.apk --target main --latest --title "Arrow Assist v$VERSION ($TAG) · 알림에 캡처 종료 버튼 표시" --notes "접힌 알림과 펼친 알림 오른쪽에 캡처 종료 버튼을 배치했습니다. 자동 정지는 입력만 중단하며 캡처 종료는 화면 공유와 입력을 함께 종료합니다. SHA-256: $SHA256"
           fi
           test "$(gh release view --json tagName --jq .tagName)" = "$TAG"
           gh release download "$TAG" -p ArrowAssist.apk -D check
